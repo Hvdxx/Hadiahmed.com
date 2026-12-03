@@ -102,6 +102,19 @@ test('headshot is centered on phones', async ({ page }) => {
   expect(Math.abs(box.x + box.width / 2 - 390 / 2)).toBeLessThanOrEqual(2);
 });
 
+test('name is centered under the headshot on phones, and stays left-aligned on desktop', async ({ page }) => {
+  const nameCenter = async () => page.locator('.hero h1').evaluate((h) => {
+    const r = document.createRange(); r.selectNodeContents(h); const b = r.getBoundingClientRect();
+    return { mid: b.x + b.width / 2, left: b.x };
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  expect(Math.abs((await nameCenter()).mid - 390 / 2)).toBeLessThanOrEqual(3);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const intro = (await page.locator('.hero .intro').boundingBox())!;
+  expect(Math.abs((await nameCenter()).left - intro.x)).toBeLessThanOrEqual(3);
+});
+
 test('light mode is soft (dim warm paper) with a warm spotlight that still shows', async ({ browser }) => {
   const ctx = await browser.newContext({ colorScheme: 'light' });
   const page = await ctx.newPage();

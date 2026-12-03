@@ -102,6 +102,14 @@ test('headshot is centered on phones', async ({ page }) => {
   expect(Math.abs(box.x + box.width / 2 - 390 / 2)).toBeLessThanOrEqual(2);
 });
 
+test('the name is set in Fraunces, and the rest of the page stays IBM Plex', async ({ page }) => {
+  await page.goto('./');
+  const h1 = page.locator('.hero h1');
+  expect(await h1.evaluate((h) => getComputedStyle(h).fontFamily)).toMatch(/^"?Fraunces/);
+  expect(await h1.evaluate((h) => document.fonts.check(`600 48px Fraunces`))).toBe(true);
+  expect(await page.locator('.hero .intro').evaluate((p) => getComputedStyle(p).fontFamily)).toMatch(/IBM Plex Sans/);
+});
+
 test('name is centered under the headshot on phones, and stays left-aligned on desktop', async ({ page }) => {
   const nameCenter = async () => page.locator('.hero h1').evaluate((h) => {
     const r = document.createRange(); r.selectNodeContents(h); const b = r.getBoundingClientRect();

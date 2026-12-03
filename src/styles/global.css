@@ -4,6 +4,7 @@
 @import '@fontsource/ibm-plex-sans/700.css';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/fraunces/latin-600.css';
 
 /* Light (dim warm linen, low glare) is the base; dark comes from the viewer's setting or the toggle. */
 :root {
@@ -26,6 +27,8 @@
   --spot1: 1150px 760px; --spot2: 860px 640px; --spot3: 760px 620px; --spot-fade: 62%; --sec-spot: 620px;
   --on-accent: #ffffff;
   --body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Just for Hadi's name */
+  --display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --wrap: 1080px;
   color-scheme: light;

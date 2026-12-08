@@ -19,6 +19,9 @@ export async function getStaticPaths() {
 const { entry, newer, older } = Astro.props;
 const { Content } = await render(entry);
 const image = entry.data.image as ImageMetadata | undefined;
+// With nothing in the Text box, the summary is the post's text
+const hasText = Boolean(entry.body?.trim());
+const words = hasText ? entry.body! : (entry.data.summary ?? '');
 ---
 <Base title={entry.data.title} description={entry.data.summary} image={image}>
   <article class="wrap post fade-in">
@@ -27,7 +30,7 @@ const image = entry.data.image as ImageMetadata | undefined;
       <h1>{entry.data.title}</h1>
       <div class="meta">
         <TimeAgo date={entry.data.date} />
-        <span>{readingTime(entry.body ?? '')} min read</span>
+        <span>{readingTime(words)} min read</span>
       </div>
     </header>
     {image && (
@@ -35,7 +38,7 @@ const image = entry.data.image as ImageMetadata | undefined;
         <Image src={image} alt={entry.data.imageAlt ?? ''} widths={[640, 960, 1280, 1600]} sizes="(max-width: 1080px) 100vw, 1040px" loading="eager" />
       </figure>
     )}
-    <div class="prose"><Content /></div>
+    <div class="prose">{hasText ? <Content /> : entry.data.summary && <p>{entry.data.summary.trim()}</p>}</div>
   </article>
   {(newer || older) && (
     <nav class="wrap pager" aria-label="More entries">

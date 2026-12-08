@@ -100,6 +100,13 @@ test('photos placed together in a post sit side by side on wide screens', async 
   expect(new Set(tops.slice(0, 2)).size).toBe(1);
 });
 
+test('every post page has words to read, using the summary when the text box is empty', async ({ page }) => {
+  for (const e of published) {
+    await page.goto(`posts/${e.id}`);
+    expect((await page.locator('article .prose').innerText()).trim().length, e.id).toBeGreaterThan(0);
+  }
+});
+
 test('post text, title and single photos sit in a centered column on wide screens', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`posts/${withImage.id}`);

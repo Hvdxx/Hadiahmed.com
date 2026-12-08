@@ -2,7 +2,7 @@
 title: "Cowboy Bebop Jazz Concert At Echoes "
 date: 2026-11-22
 type: personal
-summary: Jazz Concert at the Echoes bae in Houston
+summary: Jazz Concert at the Echoes bar in Houston
 image: ../../assets/images/IMG_3315.JPG
 imageAlt: Woody Witt and his band
 draft: false

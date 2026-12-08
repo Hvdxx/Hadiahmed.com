@@ -102,6 +102,15 @@ test('headshot is centered on phones', async ({ page }) => {
   expect(Math.abs(box.x + box.width / 2 - 390 / 2)).toBeLessThanOrEqual(2);
 });
 
+test('the Email link under the intro scrolls down to the contact details', async ({ page }) => {
+  await page.goto('./');
+  const email = page.locator('.hero .links').getByRole('link', { name: 'Email' });
+  await expect(email).toHaveAttribute('href', '#contact');
+  await email.click();
+  await expect(page.locator('#contact')).toBeInViewport();
+  await expect(page.locator('#c-email')).toBeInViewport();
+});
+
 test('the name is set in Fraunces, and the rest of the page stays IBM Plex', async ({ page }) => {
   await page.goto('./');
   const h1 = page.locator('.hero h1');

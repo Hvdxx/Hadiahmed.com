@@ -6,11 +6,12 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Snow from '../components/Snow.astro';
 import { url } from '../lib/url';
+import type { EntryType } from '../lib/entries';
 import { profile } from '../lib/data';
 import { imageByName } from '../lib/images';
 
-interface Props { title?: string; description?: string; image?: ImageMetadata; noindex?: boolean }
-const { title, description = `${profile.name}, ${profile.tagline}. Projects, writing, work and photos.`, image, noindex } = Astro.props;
+interface Props { title?: string; description?: string; image?: ImageMetadata; noindex?: boolean; type?: EntryType }
+const { title, description = `${profile.name}, ${profile.tagline}. Projects, writing, work and photos.`, image, noindex, type } = Astro.props;
 const fullTitle = title ? `${title} · ${profile.name}` : profile.name;
 const og = await getImage({ src: image ?? imageByName('portrait.webp'), width: 1200, format: 'jpg' });
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -49,6 +50,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <slot />
     </main>
     <Footer />
-    <Snow />
+    <Snow type={type} />
   </body>
 </html>

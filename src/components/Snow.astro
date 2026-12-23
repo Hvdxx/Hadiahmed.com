@@ -2,14 +2,20 @@
 // Winter snow: falls over the page from December to February (the `winter` class is set in Base.astro).
 // Moving the pointer stirs it, a tap sends a gust, and snow that settles on the cards can be brushed off.
 // Off by default for visitors who prefer less motion; the switch is remembered per visitor.
+// Some flakes are real snowflakes: their shape matches the type of entry being read (src/lib/snowflakes.ts).
+import type { EntryType } from '../lib/entries';
+interface Props { type?: EntryType }
+const { type } = Astro.props;
 ---
-<canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="snow" aria-hidden="true" data-crystals={type ?? 'mixed'}></canvas>
 <div class="snow-ctl" role="group" aria-label="Snow">
   <button type="button" id="snow-toggle" aria-pressed="true">Snow on</button>
 </div>
 
 <script>
   import { BIN, INSET, fitBins, pileOutline } from '../lib/snow';
+  import { TYPE_IDS, type EntryType } from '../lib/entries';
+  import { crystalLines, designFor, rollCrystal, type Crystal } from '../lib/snowflakes';
   const root = document.documentElement;
   const cv = document.getElementById('snow') as HTMLCanvasElement | null;
   const btn = document.getElementById('snow-toggle') as HTMLButtonElement | null;
@@ -20,7 +26,7 @@
     try { saved = localStorage.getItem('snow'); } catch {}
     let on = saved ? saved === 'on' : !reduce;
 
-    type Flake = { x: number; y: number; r: number; vx: number; vy: number; ph: number };
+    type Flake = { x: number; y: number; r: number; vx: number; vy: number; ph: number; c?: Crystal | null };
     type Pile = { el: Element; h: number[] };
     const MAXH = 16;
     const SETTLE = '.hero .portrait, .hero .btn, .latest, #contact, .hero-img';
@@ -30,7 +36,33 @@
     const P = { x: -999, y: -999, vx: 0, vy: 0, t: 0 };
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
     const target = () => Math.min(260, Math.round((W * H) / 7000));
-    const make = (anywhere: boolean): Flake => ({ x: rnd(0, W), y: anywhere ? rnd(-H, 0) : rnd(-20, -5), r: rnd(0.8, 2.8), vx: 0, vy: rnd(18, 45), ph: rnd(0, 6.28) });
+    const make = (anywhere: boolean): Flake => ({ x: rnd(0, W), y: anywhere ? rnd(-H, 0) : rnd(-30, -15), r: rnd(0.8, 2.8), vx: 0, vy: rnd(18, 45), ph: rnd(0, 6.28), c: rollCrystal() });
+
+    // Each design is drawn once as a path, in a common and a rare version
+    const paths = Object.fromEntries(TYPE_IDS.map((t) => [t, [false, true].map((rare) => {
+      const p = new Path2D();
+      for (const [a, b, c, d] of crystalLines(t, rare)) { p.moveTo(a, b); p.lineTo(c, d); }
+      return p;
+    })])) as Record<EntryType, Path2D[]>;
+    let reading: EntryType | null = null;
+    let tints = {} as Record<EntryType, string>;
+    const setReading = (t?: string) => {
+      reading = TYPE_IDS.find((id) => id === t) ?? null;
+      cv.dataset.crystals = reading ?? 'mixed';
+    };
+    const drawCrystal = (f: Flake, c: Crystal) => {
+      const design = designFor(reading, c.roll);
+      cx.save();
+      cx.translate(f.x, f.y); cx.rotate(c.rot); cx.scale(c.size, c.size);
+      cx.lineCap = cx.lineJoin = 'round';
+      cx.lineWidth = (c.rare ? 1.3 : 1.1) / c.size;
+      // Rare ones carry their type's color and twinkle; the rest are ice white (steel blue on the light theme)
+      cx.globalAlpha = c.rare ? 0.8 + 0.2 * Math.sin(f.ph * 2) : 0.85;
+      cx.strokeStyle = c.rare ? tints[design] : light ? 'rgb(74,112,150)' : 'rgb(240,248,255)';
+      if (c.rare) { cx.shadowColor = tints[design]; cx.shadowBlur = 8; }
+      cx.stroke(paths[design][c.rare ? 1 : 0]);
+      cx.restore();
+    };
 
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -43,6 +75,8 @@
     const readTheme = () => {
       const t = root.dataset.theme;
       light = t === 'light' || (!t && !window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const css = getComputedStyle(root);
+      for (const id of TYPE_IDS) tints[id] = css.getPropertyValue(`--t-${id}`).trim();
     };
     const addSnow = (p: Pile, i: number, amt: number) => {
       for (let k = -2; k <= 2; k++) { const j = i + k; if (j >= 0 && j < p.h.length) p.h[j] = Math.min(MAXH, p.h[j] + amt * (1 - Math.abs(k) * 0.3)); }
@@ -73,7 +107,8 @@
             if (f.y >= top && f.y < top + f.vy * dt + 3) { addSnow(p, b, f.r * 0.55); landed = true; break; }
           }
         }
-        if (landed || f.y > H + 10) Object.assign(f, make(false));
+        if (landed || f.y > H + 16) Object.assign(f, make(false));
+        if (f.c) { f.c.rot += f.c.spin * dt; drawCrystal(f, f.c); continue; }
         cx.globalAlpha = light ? 1 : 0.5 + f.r / 6;
         cx.beginPath(); cx.arc(f.x, f.y, f.r + (light ? 0.4 : 0), 0, 6.283); cx.fill();
         if (light) cx.stroke();
@@ -137,6 +172,13 @@
     });
     window.addEventListener('resize', size);
     new MutationObserver(readTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    // On pages with a filter, the snowflakes follow the type that's picked
+    document.addEventListener('click', (e) => {
+      const f = (e.target as Element).closest<HTMLElement>('.filters button[data-f]');
+      if (f) setReading(f.dataset.f);
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTheme);
+    setReading(cv.dataset.crystals);
     readTheme(); size(); setOn(on);
   }
 </script>

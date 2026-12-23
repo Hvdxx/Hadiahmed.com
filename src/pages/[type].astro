@@ -18,7 +18,7 @@ const ledes: Record<EntryType, string> = {
   work: 'Jobs and roles, and what I do in them.',
 };
 ---
-<Base title={label} description={ledes[id]}>
+<Base title={label} description={ledes[id]} type={id}>
   <PageHead title={label} lede={ledes[id]} />
   <EntryIndex entries={all.filter((e) => e.data.type === id)} filters="links" active={id} heading={`${label} entries`} />
 </Base>

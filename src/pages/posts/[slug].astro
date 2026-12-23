@@ -23,7 +23,7 @@ const image = entry.data.image as ImageMetadata | undefined;
 const hasText = Boolean(entry.body?.trim());
 const words = hasText ? entry.body! : (entry.data.summary ?? '');
 ---
-<Base title={entry.data.title} description={entry.data.summary} image={image}>
+<Base title={entry.data.title} description={entry.data.summary} image={image} type={entry.data.type}>
   <article class="wrap post fade-in">
     <header>
       <TypeTag type={entry.data.type} />

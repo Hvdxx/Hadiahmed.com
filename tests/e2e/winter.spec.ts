@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { newest } from './content';
 
 const DEC = new Date('2026-12-15T12:00:00');
 const JUL = new Date('2026-07-15T12:00:00');
@@ -33,6 +34,21 @@ test('turning snow off clears every flake and pile from the screen', async ({ pa
   await page.waitForTimeout(500);
   expect(await inked()).toBe(0);
   await expect(page.locator('canvas#snow')).toBeHidden();
+});
+
+test('the snowflakes match the type being read, and follow the filter', async ({ page }) => {
+  await page.clock.setFixedTime(DEC);
+  const snow = page.locator('canvas#snow');
+  for (const [route, type] of [['projects', 'project'], ['work', 'work'], ['personal', 'personal'], ['writing', 'writing'], ['about', 'mixed'], [`posts/${newest.id}`, newest.type]]) {
+    await page.goto(route);
+    await expect(snow, route).toHaveAttribute('data-crystals', type);
+  }
+  await page.goto('./');
+  await expect(snow).toHaveAttribute('data-crystals', 'mixed');
+  await page.locator('.filters button[data-f="work"]').click();
+  await expect(snow).toHaveAttribute('data-crystals', 'work');
+  await page.locator('.filters button[data-f="all"]').click();
+  await expect(snow).toHaveAttribute('data-crystals', 'mixed');
 });
 
 test('outside winter the site looks as usual, with no snow', async ({ page }) => {

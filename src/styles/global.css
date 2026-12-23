@@ -52,6 +52,26 @@
   color-scheme: dark;
 }
 
+/* Winter (December to February, set in Base.astro): icy daylight and a clear winter night */
+:root.winter {
+  --bg: #cbd8e5; --panel: #e2e9f1; --raise: #d4dee8; --fg: #18222e; --muted: #45525e; --line: #b7c5d3;
+  --t-project: #0a5590; --t-writing: #774600; --t-work: #135f3c; --t-personal: #9a2934;
+  --glow1: rgba(255, 255, 255, 0.85); --glow2: rgba(150, 190, 230, 0.45); --glow3: rgba(244, 249, 255, 0.75); --glow-card: rgba(110, 145, 185, 0.4);
+}
+@media (prefers-color-scheme: dark) {
+  :root.winter:not([data-theme='light']) {
+    --bg: #0a1424; --panel: #11213a; --raise: #162a47; --fg: #e9f1fa; --muted: #9fb2c8; --line: #22385a;
+    --t-project: #7cc4fa; --t-writing: #ffc266; --t-work: #6fdcae; --t-personal: #ff9a9a; --on-accent: #06121f;
+    --glow1: rgba(120, 190, 255, 0.32); --glow2: rgba(160, 120, 255, 0.12); --glow3: rgba(120, 190, 255, 0.15); --glow-card: rgba(120, 190, 255, 0.3);
+  }
+}
+:root.winter[data-theme='dark'] {
+  --bg: #0a1424; --panel: #11213a; --raise: #162a47; --fg: #e9f1fa; --muted: #9fb2c8; --line: #22385a;
+  --t-project: #7cc4fa; --t-writing: #ffc266; --t-work: #6fdcae; --t-personal: #ff9a9a;
+  --glow1: rgba(120, 190, 255, 0.32); --glow2: rgba(160, 120, 255, 0.12); --glow3: rgba(120, 190, 255, 0.15); --glow-card: rgba(120, 190, 255, 0.3);
+  --on-accent: #06121f;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {

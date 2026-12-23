@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { countOf, newest, pretty, profile, published } from './content';
 
+const SUMMER = new Date('2026-07-15T12:00:00');
+
 test.describe('home page', () => {
   test('introduces Hadi', async ({ page }) => {
     await page.goto('./');
@@ -53,6 +55,7 @@ test.describe('home page', () => {
   test('follows the light setting with a soft warm background', async ({ browser }) => {
     const ctx = await browser.newContext({ colorScheme: 'light' });
     const page = await ctx.newPage();
+    await page.clock.setFixedTime(SUMMER); // the usual look (winter has its own tests)
     await page.goto('./');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(226, 220, 208)');
     await ctx.close();
@@ -61,6 +64,7 @@ test.describe('home page', () => {
   test('follows the dark setting with the navy background', async ({ browser }) => {
     const ctx = await browser.newContext({ colorScheme: 'dark' });
     const page = await ctx.newPage();
+    await page.clock.setFixedTime(SUMMER); // the usual look (winter has its own tests)
     await page.goto('./');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(12, 23, 38)');
     await ctx.close();
@@ -69,6 +73,7 @@ test.describe('home page', () => {
   test('theme toggle overrides the setting and is remembered', async ({ browser }) => {
     const ctx = await browser.newContext({ colorScheme: 'dark' });
     const page = await ctx.newPage();
+    await page.clock.setFixedTime(SUMMER); // the usual look (winter has its own tests)
     await page.goto('./');
     await page.getByRole('button', { name: /switch to light theme/i }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -135,6 +140,7 @@ test('name is centered under the headshot on phones, and stays left-aligned on d
 test('light mode is soft (dim warm paper) with a warm spotlight that still shows', async ({ browser }) => {
   const ctx = await browser.newContext({ colorScheme: 'light' });
   const page = await ctx.newPage();
+    await page.clock.setFixedTime(SUMMER); // the usual look (winter has its own tests)
   await page.goto('./');
   const [glow, bg, panel] = await page.evaluate(() => {
     const s = getComputedStyle(document.documentElement);

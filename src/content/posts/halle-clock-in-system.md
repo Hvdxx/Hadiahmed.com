@@ -5,7 +5,7 @@ type: project
 summary: A cloud clock-in system on AWS, built with a five-person team for MIS 3371.
 image: ../../assets/images/halle-site.webp
 imageAlt: The HALLE Clock-In website, with a dark green header that says Clock In and the employee clock-in form below it
-draft: true
+draft: false
 ---
 For MIS 3371 (Transaction Processing) at the University of Houston, my team of five built HALLE, a clock-in system that runs in the cloud on AWS. You can [try the live site here](https://main.d1fd7oulthz7lt.amplifyapp.com/).
 

@@ -61,3 +61,11 @@
 - image: ../../assets/images/hd-coaches-wall.webp
   alt: The store's Coaches wall, with Hadi's card in the second row
   caption: My card on the Coaches wall
+
+- image: ../../assets/images/halle-site.webp
+  alt: "The HALLE Clock-In website with its employee clock-in form"
+  caption: "HALLE, our clock-in system on AWS"
+
+- image: ../../assets/images/halle-form-errors.webp
+  alt: "The HALLE clock-in form showing what to fix after a bad submission"
+  caption: "The form telling you exactly what to fix"

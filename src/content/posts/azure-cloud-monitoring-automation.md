@@ -2,6 +2,7 @@
 title: Azure Cloud Monitoring Automation
 date: 2026-03-01
 type: project
+draft: true
 summary: A serverless monitoring pipeline on Microsoft Azure that writes infrastructure health reports on a schedule.
 ---
 

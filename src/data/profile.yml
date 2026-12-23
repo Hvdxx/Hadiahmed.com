@@ -7,8 +7,8 @@ intro: >-
   and I want to use technology to help businesses run better and make smarter decisions.
   I'm looking for a summer internship to take the next step in my career. At The Home Depot
   I work as a Flooring Specialist, scoping projects, building cost estimates, and turning
-  technical specs into clear recommendations for customers. Outside of work I build with
-  Azure, SQL and Python.
+  technical specs into clear recommendations for customers. I've built on AWS with Amplify, Lambda and
+  DynamoDB, and I work with SQL and Python.
 chips:
   - Flooring Specialist · The Home Depot
   - GPA 3.5
@@ -52,7 +52,8 @@ leadership:
       - See technology in business firsthand through case studies, company tours and hands-on sessions.
 skills:
   technical:
-    - Microsoft Azure (Functions, Application Insights)
+    - AWS (Amplify, Lambda, DynamoDB)
+    - HTML, CSS and JavaScript
     - SQL
     - Python
     - Java

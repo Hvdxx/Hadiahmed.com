@@ -11,6 +11,6 @@ export default defineConfig({
   output: 'static',
   redirects: { '/photos': '/Hadiahmed.com/gallery' },
   integrations: [sitemap()],
-  markdown: { rehypePlugins: [photoRows] },
+  markdown: { rehypePlugins: [photoRows], shikiConfig: { theme: 'github-dark-high-contrast' } },
   vite: { plugins: [yaml()] },
 });

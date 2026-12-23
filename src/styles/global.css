@@ -220,6 +220,9 @@ h1, h2, h3 { text-wrap: balance; }
 
 .prose h2, .prose h3 { line-height: 1.25; margin-block: 1.6em 0.5em; }
 .prose code { font-family: var(--mono); font-size: 0.9em; background: var(--raise); padding: 1px 5px; border-radius: 4px; }
+/* Code blocks: a dark box with color highlighting that scrolls sideways inside itself */
+.prose pre { overflow-x: auto; padding: 16px 18px; border-radius: 10px; border: 1px solid var(--line); font-size: 0.86rem; line-height: 1.6; margin-block: 0 1.4em; }
+.prose pre code { background: none; padding: 0; border-radius: 0; font-size: inherit; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }

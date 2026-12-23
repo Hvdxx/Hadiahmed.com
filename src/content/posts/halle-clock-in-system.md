@@ -17,6 +17,30 @@ When someone clocks in, the system checks it against our business rules and eith
 
 **The clock-in form.** I built it in HTML and CSS, with JavaScript that checks everything before it's sent. An employee ID has to look like EMP-12345, the department and shift start are required, and the clock-in time fills itself in. If anything is off, the form says exactly what to fix.
 
+Here's the trick behind the red boxes. Every field has an empty error line under it:
+
+```html
+<div class="form-group">
+  <label for="employeeId">Employee ID / Badge Number:</label>
+  <input type="text" id="employeeId" placeholder="EMP-12345" required />
+  <p class="field-error" id="employeeIdError" aria-live="polite"></p>
+</div>
+```
+
+When our JavaScript writes a message into that line, the CSS notices and turns the box red on its own. Screen readers also read the message out loud, thanks to `aria-live`.
+
+```css
+/* Hide the error line until there's something in it */
+.field-error:empty { display: none; }
+
+/* A field with an error message gets a red border and glow */
+.form-group:has(.field-error:not(:empty)) input,
+.form-group:has(.field-error:not(:empty)) select {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 3px rgba(201, 42, 42, .14);
+}
+```
+
 **Saving clock-ins.** I connected AWS Lambda to DynamoDB so every clock-in is stored, and a second clock-in on the same day gets blocked.
 
 **A test database.** I set up an in-memory database so we could try the rules without touching the real data.

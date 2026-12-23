@@ -100,6 +100,20 @@ test('photos placed together in a post sit side by side on wide screens', async 
   expect(new Set(tops.slice(0, 2)).size).toBe(1);
 });
 
+test('code in a post sits in its own padded box that scrolls sideways on a phone, never the page', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const e of published) {
+    await page.goto(`posts/${e.id}`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), e.id).toBeLessThanOrEqual(360);
+    for (const pre of await page.locator('article .prose pre').all()) {
+      const css = await pre.evaluate((el) => { const c = getComputedStyle(el); return { x: c.overflowX, pad: parseFloat(c.paddingLeft), r: parseFloat(c.borderTopLeftRadius) }; });
+      expect(css.x).toBe('auto');
+      expect(css.pad).toBeGreaterThanOrEqual(12);
+      expect(css.r).toBeGreaterThan(0);
+    }
+  }
+});
+
 test('every post page has words to read, using the summary when the text box is empty', async ({ page }) => {
   for (const e of published) {
     await page.goto(`posts/${e.id}`);

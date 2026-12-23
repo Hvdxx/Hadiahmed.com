@@ -12,6 +12,7 @@ test('in winter the site turns wintry and snow falls, with a switch to turn it o
   const toggle = page.getByRole('button', { name: /snow/i });
   await expect(toggle).toBeVisible();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.snow-ctl')).toHaveText('Snow on'); // just the switch, no instructions
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await page.reload();

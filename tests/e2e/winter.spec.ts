@@ -19,6 +19,22 @@ test('in winter the site turns wintry and snow falls, with a switch to turn it o
   await expect(page.getByRole('button', { name: /snow/i })).toHaveAttribute('aria-pressed', 'false'); // remembered
 });
 
+test('turning snow off clears every flake and pile from the screen', async ({ page }) => {
+  await page.clock.setFixedTime(DEC);
+  await page.goto('./');
+  await page.waitForTimeout(1500);
+  const inked = () => page.locator('canvas#snow').evaluate((c: HTMLCanvasElement) => {
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
+    return n;
+  });
+  expect(await inked()).toBeGreaterThan(0);
+  await page.getByRole('button', { name: /snow/i }).click();
+  await page.waitForTimeout(500);
+  expect(await inked()).toBe(0);
+  await expect(page.locator('canvas#snow')).toBeHidden();
+});
+
 test('outside winter the site looks as usual, with no snow', async ({ page }) => {
   await page.clock.setFixedTime(JUL);
   await page.goto('./');

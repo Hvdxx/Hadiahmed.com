@@ -109,7 +109,13 @@
       on = v;
       btn.setAttribute('aria-pressed', String(v));
       btn.textContent = v ? 'Snow on' : 'Snow off';
-      if (v) start(); else cx.clearRect(0, 0, W, H);
+      cv.classList.toggle('off', !v);
+      if (v) { start(); return; }
+      // Off means gone: stop the next frame, clear the screen and melt every pile
+      cancelAnimationFrame(raf); raf = 0;
+      cx.clearRect(0, 0, W, H);
+      for (const p of piles) p.h.fill(0);
+      flakes = flakes.slice(0, target()).map(() => make(true));
     };
 
     window.addEventListener('pointermove', (e) => {
@@ -144,6 +150,7 @@
     background: var(--panel); border: 1px solid var(--line); box-shadow: 0 12px 40px -14px var(--glow-card);
   }
   :global(.winter) #snow { display: block; }
+  :global(.winter) #snow.off { display: none; }
   :global(.winter) .snow-ctl { display: flex; }
   button {
     font: 600 0.85rem var(--body); min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
